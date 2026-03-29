@@ -94,6 +94,11 @@ if pdb_file_path:
                  st.error("Highly Thermophilic (Hot-Adapted)")
             elif res['class'] == "Cold":
                  st.info("Psychrophilic (Cold-Adapted)")
+            elif res['class'] == "Error":
+                 st.error(f"❌ AI Prediction Engine Failed: {res.get('error_msg')}")
+                 with st.expander("📝 Diagnostic Report (Click for Raw Logs)"):
+                     st.code(res.get('error_msg'))
+                     st.info("💡 If this is your first run, the model might be downloading from Hugging Face (~11GB). Check the terminal for progress or ensure you have enough GPUs/VRAM.")
             else:
                  st.warning("Mesophilic (Moderate)")
             

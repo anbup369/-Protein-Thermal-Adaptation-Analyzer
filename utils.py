@@ -95,8 +95,6 @@ def get_temstapro_prediction(sequence: str, device: str = "cpu", mode: str = "En
             raise RuntimeError(f"CLI Error: {result.stderr}")
 
         # 4. Parse Official CSV Outputs
-        # The script outputs files like output/mean_results.csv or output/input_mean_major_imbal-40.csv
-        # Based on official repo, it should be in the output folder.
         thresholds = [40, 45, 50, 55, 60, 65]
         probs = {}
         residue_scores = []
@@ -106,10 +104,10 @@ def get_temstapro_prediction(sequence: str, device: str = "cpu", mode: str = "En
             csv_path = f"output/input_mean_major_imbal-{t}.csv"
             if os.path.exists(csv_path):
                 df = pd.read_csv(csv_path)
-                # Prediction probability is in the second column or named 'p_gt_T'
                 probs[f"{t}C"] = float(df.iloc[0, 1]) 
             else:
-                probs[f"{t}C"] = 0.5
+                # If a file is missing, the CLI failed. Capture stderr for diagnosis.
+                raise RuntimeError(f"CLI Result Missing for {t}C. Check if model is still downloading. Stderr: {result.stderr}")
 
         # Get per-residue stability (from the 65C threshold by default)
         res_csv = "output/input_per_res_major_imbal-65.csv"
@@ -118,7 +116,7 @@ def get_temstapro_prediction(sequence: str, device: str = "cpu", mode: str = "En
             # Scores are in the second column for the single sequence
             residue_scores = df_res.iloc[0, 1:].astype(float).tolist()
         else:
-            residue_scores = [0.5] * len(sequence)
+            raise RuntimeError(f"Per-residue mapping CSV missing. Stderr: {result.stderr}")
 
         is_hot = probs["65C"] > 0.5
         return {

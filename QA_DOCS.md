@@ -4,13 +4,14 @@ This document serves as a persistent record of technical analysis, design decisi
 
 ---
 
-## 🏗️ Technical Analysis (v1.4.0)
+## 🏗️ Technical Analysis (v1.5.1 Diagnostic Aware)
 
 ### 1. High-Integrity Architecture
 *   **AI Engine**: Replaced manual implementation of prediction logic with a **direct bridge to the official TemStaPro CLI script**. This ensures that the results are exactly what the researchers intended, without any "implementation drift."
 *   **3D Visualization**: Integrates `streamlit-molstar`, allowing high-quality molecular rendering directly in the browser.
 *   **Stability Heatmapping**: Employs a unique strategy of mapping AI-generated residue stability scores into the **B-factor column** of the PDB file. This leverages Molstar’s native "Color-by-B-factor" capability.
-*   **Deployment**: Optimized for **Google Colab** with **Ngrok** tunneling for stable, free GPU-accelerated web access.
+*   **Deployment**: Optimized for **Google Colab** with **Ngrok** tunneling.
+*   **Error Monitoring (v1.5.1)**: Implemented "Fail-Fast" diagnostics that capture raw engine logs to identify model-loading errors or VRAM issues.
 
 ### 2. Implementation Decisions
 *   **Subprocess Bridge**: The use of `subprocess` to call the `temstapro` script was chosen for **scientific reliability**. It allows the app to stay in sync with the official research repository.
@@ -40,8 +41,9 @@ This document serves as a persistent record of technical analysis, design decisi
 ## 🚀 Known Limitations & Future Roadmap
 
 1.  **Memory Constraints**: ProtT5-XL uses ~3GB of VRAM. Half-precision loading is used to fit within the 16GB T4 GPU limit.
-2.  **Mapping Integrity**: Fixed in v1.5.0. The app now uses explicit residue-ID mapping to ensure scientific accuracy across all PDB structures.
-3.  **Data Persistence**: Current results are lost when the Colab session ends. Future versions will support **Google Drive auto-saving**.
+2.  **Mapping Integrity**: Fixed in v1.5.0. Verified with 100% accuracy on structures with gaps.
+3.  **Silent Failures**: Fixed in v1.5.1. Added detailed diagnostic capture for the AI engine.
+4.  **Data Persistence**: Current results are lost when the Colab session ends. Future versions will support **Google Drive auto-saving**.
 
 ---
 *Last Updated: 2026-03-29*

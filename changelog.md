@@ -4,6 +4,13 @@ All notable changes to the **Protein Thermal Adaptation Analyzer** project will 
 
 ---
 
+## [1.5.1] - 2026-03-29
+
+### 🚀 Added
+*   **AI Engine Diagnostics**: Enhanced error reporting in the CLI bridge.
+*   **Fail-Fast Logic**: Replaced silent 50% fallbacks with explicit `RuntimeError` alerts containing the raw `stderr` from TemStaPro.
+*   **Diagnostic Expander**: Added a UI element in `app.py` to display raw engine logs (e.g., Hugging Face download progress or CUDA memory errors).
+
 ## [1.5.0] - 2026-03-29
 
 ### 🚀 Added (Robust Mapping Upgrade)
