@@ -1,0 +1,47 @@
+# Python-specific
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual Environment
+venv/
+ENV/
+
+# Application-specific Temporary Files
+input.fasta
+temp.pdb
+heatmap.pdb
+output/
+
+# Research Repository (Cloned in Colab)
+TemStaPro/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Internal / Scratch Files
+prompt_given.txt
+
+# System-level
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
