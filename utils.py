@@ -17,26 +17,49 @@ def fetch_pdb(pdb_id: str, save_path: str = "temp.pdb") -> str:
         return save_path
     raise ValueError(f"PDB {pdb_id} not found")
 
-def extract_sequence_from_pdb(pdb_file: str) -> str:
+def extract_sequence_from_pdb(pdb_file: str):
+    """Returns (sequence, mapping) where mapping is [(chain_id, residue_id), ...]"""
     parser = PDBParser(QUIET=True)
     structure = parser.get_structure("p", pdb_file)
-    for model in structure:
-        for chain in model:
-            seq = "".join([seq1(r.get_resname()) for r in chain if is_aa(r)])
-            return seq
-    return ""
-
-def map_scores_to_bfactor(pdb_in, pdb_out, scores):
-    parser = PDBParser(QUIET=True)
-    structure = parser.get_structure("p", pdb_in)
-    idx = 0
+    sequence = []
+    mapping = []
+    
+    # We prioritize the first model and first chain for the MVP
     for model in structure:
         for chain in model:
             for residue in chain:
-                if is_aa(residue) and idx < len(scores):
-                    for atom in residue: atom.set_bfactor(scores[idx])
-                    idx += 1
-    io = PDB.PDBIO(); io.set_structure(structure); io.save(pdb_out)
+                if is_aa(residue):
+                    sequence.append(seq1(residue.get_resname()))
+                    mapping.append((chain.id, residue.id))
+            if sequence:
+                return "".join(sequence), mapping
+    return "", []
+
+def map_scores_to_bfactor(pdb_in, pdb_out, scores, mapping):
+    """Maps scores to B-factors using an explicit residue mapping."""
+    parser = PDBParser(QUIET=True)
+    structure = parser.get_structure("p", pdb_in)
+    
+    # Create a lookup for the scores
+    # key: (chain_id, residue_id) -> value: score
+    score_lookup = {mapping[i]: scores[i] for i in range(min(len(scores), len(mapping)))}
+    
+    for model in structure:
+        for chain in model:
+            for residue in chain:
+                res_key = (chain.id, residue.id)
+                if res_key in score_lookup:
+                    score = score_lookup[res_key]
+                    for atom in residue:
+                        atom.set_bfactor(score)
+                else:
+                    # Neutralize residues not in the analysis (e.g., other chains)
+                    for atom in residue:
+                        atom.set_bfactor(0.5)
+                        
+    io = PDB.PDBIO()
+    io.set_structure(structure)
+    io.save(pdb_out)
 
 @st.cache_data(show_spinner=False)
 def get_temstapro_prediction(sequence: str, device: str = "cpu", mode: str = "Ensemble"):

@@ -33,7 +33,7 @@ with st.sidebar:
 if pdb_file_path:
     # 1. Prediction Block
     st.header("1. Structure Analysis")
-    sequence = extract_sequence_from_pdb(pdb_file_path)
+    sequence, mapping = extract_sequence_from_pdb(pdb_file_path)
     
     col1, col2 = st.columns([1, 2])
     
@@ -66,9 +66,9 @@ if pdb_file_path:
                 
                 st.session_state['results'] = results
                 
-                # Generate colored heatmap PDB
+                # Generate colored heatmap PDB using robust mapping
                 if results.get('residue_scores'):
-                    map_scores_to_bfactor(pdb_file_path, "heatmap.pdb", results['residue_scores'])
+                    map_scores_to_bfactor(pdb_file_path, "heatmap.pdb", results['residue_scores'], mapping)
                     st.session_state['heatmap_ready'] = True
                 
                 progress_bar.progress(100)

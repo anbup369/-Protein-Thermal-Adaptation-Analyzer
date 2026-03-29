@@ -40,7 +40,7 @@ This document serves as a persistent record of technical analysis, design decisi
 ## 🚀 Known Limitations & Future Roadmap
 
 1.  **Memory Constraints**: ProtT5-XL uses ~3GB of VRAM. Half-precision loading is used to fit within the 16GB T4 GPU limit.
-2.  **Mapping Drift**: Need to implement robust residue-ID matching (Work planned in `future_enhancement.md`).
+2.  **Mapping Integrity**: Fixed in v1.5.0. The app now uses explicit residue-ID mapping to ensure scientific accuracy across all PDB structures.
 3.  **Data Persistence**: Current results are lost when the Colab session ends. Future versions will support **Google Drive auto-saving**.
 
 ---

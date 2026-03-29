@@ -1,4 +1,4 @@
-# 🧬 Protein Thermal Adaptation Analyzer (MVP v1.4.0)
+# 🧬 Protein Thermal Adaptation Analyzer (MVP v1.5.0)
 
 A cloud-native research tool designed to identify whether a protein molecular structure belongs to a cold-adapted (psychrophilic) or hot-adapted (thermophilic) organism using state-of-the-art Protein Language Models (pLMs) and the official **TemStaPro** research engine.
 
@@ -11,7 +11,7 @@ A cloud-native research tool designed to identify whether a protein molecular st
 
 ---
 
-## 🏗️ System Architecture (v1.4.0 High-Integrity)
+## 🏗️ System Architecture (v1.5.0 High-Integrity)
 
 This MVP follows a **Python-First "Cloud-Local" Architecture**, leveraging Google Colab's free GPU compute and an official CLI bridge for scientific integrity.
 
@@ -48,7 +48,7 @@ graph TD
     
     APP -->|1. Fetch PDB| RCSB
     BRIDGE -->|2. Get Scores| APP
-    APP -->|3. Map B-factors| V3D
+    APP -->|3. Robust B-factor Mapping| V3D
 ```
 
 ---
@@ -66,12 +66,13 @@ sequenceDiagram
     participant V as 3D Visualizer (Molstar)
 
     U->>S: Enter PDB ID / Upload File
+    S->>S: Extract Seq + Generate Mapping (Residue-IDs)
     S->>B: Write input.fasta (Temporary)
     B->>C: Execute temstapro --thresholds 40..65
     C->>C: Generate ProtT5 Embeddings & MLP Prediction
     C-->>B: Output Official Result CSVs
     B->>S: Parse CSVs & Return Probs
-    S->>V: Render 3D Heatmap (B-factor Mapping)
+    S->>V: Render 3D Heatmap (Targeted Mapping)
     V-->>U: Interactive Scientific Analysis
 ```
 
@@ -79,9 +80,7 @@ sequenceDiagram
 
 ## 🚀 Key Features
 
-*   **High-Integrity Official CLI Bridge**: Replaced manual implementation with a direct bridge to official research scripts for 100% scientific reliability.
-*   **Official Hub Integration**: Clones the official **TemStaPro** research repository to access original weights and validated logic.
-*   **Modern AI Stack**: Fully optimized for **PyTorch 2.x** and **Transformers 4.4x** (latest stable).
+*   **Robust Residue-ID Mapping**: Uses Biopython-based tracking to eliminate mapping "drift" in structures with gaps or non-standard numbering.
 *   **Performance Modes**: Toggle between **Single Model** (Fast) and **Ensemble** (High-Accuracy) modes.
 *   **PDB Heatmap Export**: Download generated structures with stability-mapped B-factors for PyMOL or ChimeraX.
 *   **T4 GPU Optimized**: Specifically engineered for the 16GB VRAM limits of Google Colab's T4 GPU.

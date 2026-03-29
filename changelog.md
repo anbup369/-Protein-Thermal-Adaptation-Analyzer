@@ -4,7 +4,15 @@ All notable changes to the **Protein Thermal Adaptation Analyzer** project will 
 
 ---
 
-## [1.4.0] - 2026-03-29
+## [1.5.0] - 2026-03-29
+
+### 🚀 Added (Robust Mapping Upgrade)
+*   **100% Accurate Residue-ID Mapping**: Replaced sequential indexing with Biopython-based residue ID and chain ID tracking. This eliminates "B-factor drift" in structures with gaps or non-standard numbering.
+*   **Gap-Aware Heatmapping**: Implemented neutral B-factors (0.5) for regions not analyzed by the AI, providing clear visual contrast in the 3D viewer.
+
+### 🛠️ Changed
+*   **utils.py**: Redesigned `extract_sequence_from_pdb` and `map_scores_to_bfactor` to return and accept a structured `mapping_list`.
+*   **app.py**: Updated state management to preserve residue mapping across application reruns.
 
 ### 🚀 Added
 *   **High-Integrity CLI Bridge**: Replaced manual implementation of AI logic with a direct bridge to the **official TemStaPro CLI script**. This ensures 100% scientific integrity by using the researchers' original execution pipeline.

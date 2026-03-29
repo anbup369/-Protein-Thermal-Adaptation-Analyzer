@@ -45,3 +45,7 @@ prompt_given.txt
 Thumbs.db
 .vscode/
 .idea/
+
+# Test Temporary Files
+test_gap.pdb
+result_mapped.pdb

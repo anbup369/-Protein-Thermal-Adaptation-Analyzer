@@ -4,17 +4,13 @@ This document track technical improvements and scientific refinements planned fo
 
 ---
 
-## 1. Robust Residue-ID Mapping (High Priority)
-Currently, the application maps prediction scores to the 3D structure using a simple sequential index. This assumes a 1:1 mapping between the extracted sequence and the atoms in the PDB file.
+## 1. Robust Residue-ID Mapping (High Priority) [COMPLETED v1.5.0]
+The application now uses Biopython's explicit residue identifiers to map AI scores back to the structural model.
 
-### **The Problem:**
-Experimental protein structures (PDBs) often have **Missing Residues** (disordered loops) or **Non-Standard Numbering**. A sequential index causes "drift," where stability scores are mapped to the wrong atoms in the 3D viewer.
-
-### **Proposed Solution:**
-Update `utils.py` to use **Biopython's Residue Numbering** (`residue.id[1]`):
-1.  **Alignment-Based Mapping**: Align the predicted sequence to the structural sequence found in the PDB file.
-2.  **Gap Handling**: Assign scores only to residues present in the file; leave gaps (disordered regions) with a neutral B-factor (0.5).
-3.  **Multi-Chain Support**: Extend the CLI bridge to handle multiple sequences for protein complexes (Dimers/Trimers).
+### **The Solution (v1.5.0):**
+1.  **Alignment-Independent Mapping**: Every AI score is linked to a specific `(chain_id, residue_id)` tuple extracted during the initial processing.
+2.  **Gap Handling**: Stability scores are assigned only to residues present in the structure; gaps (disordered regions) are handled gracefully.
+3.  **Multi-Chain Support**: The mapping logic is built on model/chain IDs, preparing the codebase for full multi-chain analysis.
 
 ---
 
