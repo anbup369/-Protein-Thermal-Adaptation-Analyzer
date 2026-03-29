@@ -4,6 +4,13 @@ All notable changes to the **Protein Thermal Adaptation Analyzer** project will 
 
 ---
 
+## [1.5.2] - 2026-03-29
+### Added
+- **Official CLI Alignment**: Refactored the CLI bridge to use the official research engine's flags (`-f`, `-d`, `-t`).
+- **TSV Data Parsing**: Implemented a new result engine to parse the official tab-separated output (`.tsv`) and extract scores from `tX_raw` columns.
+- **Improved Per-Residue Extraction**: Updated the 3D heatmap engine to correctly map the 1-row-per-residue format from the research scripts.
+- **Auto-Directory Setup**: Added logic to ensure `checkpoints` and `output` directories exist before execution.
+
 ## [1.5.1] - 2026-03-29
 
 ### 🚀 Added

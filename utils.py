@@ -73,50 +73,49 @@ def get_temstapro_prediction(sequence: str, device: str = "cpu", mode: str = "En
         with open("input.fasta", "w") as f:
             f.write(f">seq1\n{sequence}\n")
         
-        # 3. Call Official CLI
-        # Use Python to run the executable if it's missing the shebang but is a script
+        # 3. Official CLI Prediction Command
         cmd = [
-            "python3", "TemStaPro/temstapro", 
-            "input.fasta", 
-            "output", 
-            "--thresholds", "40,45,50,55,60,65",
-            "--device", device
+            "python3", "TemStaPro/temstapro",
+            "-f", "input.fasta",
+            "-d", "checkpoints/prot_t5_xl_half_uniref50-enc",
+            "-t", "TemStaPro",
+            "--mean-output", "output/mean_results.tsv",
+            "--per-res-output", "output/residue_results.tsv"
         ]
-        if mode == "Ensemble": cmd.append("--ensemble")
         
-        # Run process
+        # Execute official engine - diagnostics captured via stderr
         result = subprocess.run(cmd, capture_output=True, text=True)
+        
         if result.returncode != 0:
-             # Fallback to direct execution if 'python3' isn't needed
-             cmd[0] = "./TemStaPro/temstapro"
-             result = subprocess.run(cmd[1:], capture_output=True, text=True)
+            raise RuntimeError(f"CLI Execution Failed: {result.stderr}")
 
-        if result.returncode != 0:
-            raise RuntimeError(f"CLI Error: {result.stderr}")
-
-        # 4. Parse Official CSV Outputs
+        # 4. Parse Official TSV Outputs (Tab-Separated)
         thresholds = [40, 45, 50, 55, 60, 65]
         probs = {}
-        residue_scores = []
-
-        # Iterate through threshold files to gather probabilities
-        for t in thresholds:
-            csv_path = f"output/input_mean_major_imbal-{t}.csv"
-            if os.path.exists(csv_path):
-                df = pd.read_csv(csv_path)
-                probs[f"{t}C"] = float(df.iloc[0, 1]) 
-            else:
-                # If a file is missing, the CLI failed. Capture stderr for diagnosis.
-                raise RuntimeError(f"CLI Result Missing for {t}C. Check if model is still downloading. Stderr: {result.stderr}")
+        
+        mean_path = "output/mean_results.tsv"
+        if os.path.exists(mean_path):
+            df = pd.read_csv(mean_path, sep='\t')
+            for t in thresholds:
+                col_name = f"t{t}_raw"
+                if col_name in df.columns:
+                    probs[f"{t}C"] = float(df.iloc[0][col_name])
+                else:
+                    raise RuntimeError(f"Column {col_name} missing from {mean_path}. Stderr: {result.stderr}")
+        else:
+            raise RuntimeError(f"Official Mean Result TSV missing. Check if model is still downloading. Stderr: {result.stderr}")
 
         # Get per-residue stability (from the 65C threshold by default)
-        res_csv = "output/input_per_res_major_imbal-65.csv"
-        if os.path.exists(res_csv):
-            df_res = pd.read_csv(res_csv)
-            # Scores are in the second column for the single sequence
-            residue_scores = df_res.iloc[0, 1:].astype(float).tolist()
+        res_path = "output/residue_results.tsv"
+        if os.path.exists(res_path):
+            df_res = pd.read_csv(res_path, sep='\t')
+            # The official script outputs one row per residue for the given sequence
+            if "t65_raw" in df_res.columns:
+                residue_scores = df_res["t65_raw"].tolist()
+            else:
+                 raise RuntimeError(f"t65_raw column missing from {res_path}. Stderr: {result.stderr}")
         else:
-            raise RuntimeError(f"Per-residue mapping CSV missing. Stderr: {result.stderr}")
+            raise RuntimeError(f"Per-residue mapping TSV missing. Stderr: {result.stderr}")
 
         is_hot = probs["65C"] > 0.5
         return {
